@@ -1,6 +1,6 @@
 # Shelf Bridge
 
-A tiny Chrome extension that bridges your Goodreads "to be read" shelf to your local library. Upload your Goodreads export once, and Shelf Bridge shows you a random handful of books from it with one-click search links into your library's catalog — an easy way to check what's actually available to borrow right now.
+A tiny Chrome extension that bridges your Goodreads "to be read" shelf to your local library. Upload your Goodreads library (CSV) once, and Shelf Bridge shows you a random handful of books from it with one-click search links into your library's catalog — an easy way to check what's actually available to borrow right now.
 
 ## Features
 
@@ -9,7 +9,7 @@ A tiny Chrome extension that bridges your Goodreads "to be read" shelf to your l
 - One click searches each title on your library's own catalog site
 - Works with any library catalog: just paste in a search URL from your library's website
 - Remembers your picks between opens — checking one book doesn't lose the rest of the list
-- "New [N]" button to reshuffle whenever you want a fresh set
+- "New [N]" button to reshuffle whenever you want a fresh set of options
 
 ## Installing (until this is on the Chrome Web Store)
 
