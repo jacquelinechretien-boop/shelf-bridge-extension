@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Shelf Bridge</title>
+<script src="papaparse.min.js"></script>
+<style>
+  :root{
+    --paper:#f6f2e9;
+    --ink:#2b2620;
+    --spine:#7a3b2e;
+    --moss:#56684a;
+    --gold:#b08d3e;
+    --line:#d8cdb6;
+    --card:#fffdf8;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    width:380px;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Iowan Old Style','Palatino Linotype',Georgia,serif;
+    padding:18px;
+  }
+  h1{
+    font-size:1.25rem;
+    margin:0 0 2px;
+    letter-spacing:.02em;
+    border-bottom:3px solid var(--spine);
+    padding-bottom:8px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .sub{
+    font-size:.78rem;
+    color:#5a5246;
+    margin:8px 0 14px;
+    font-style:italic;
+  }
+  .drop{
+    border:2px dashed var(--line);
+    border-radius:6px;
+    padding:14px;
+    text-align:center;
+    font-size:.82rem;
+    color:#6b6253;
+    margin-bottom:10px;
+  }
+  .drop.over{border-color:var(--gold);background:#fdf8ee;}
+  input[type=file]{font-family:inherit;font-size:.78rem;margin-top:6px;}
+  table{width:100%;border-collapse:collapse;font-size:.84rem;}
+  td{padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tr:last-child td{border-bottom:none;}
+  .title{font-weight:600;}
+  .author{color:#6b6253;font-size:.76rem;}
+  a.check{
+    display:inline-block;
+    font-size:.74rem;
+    background:var(--moss);
+    color:#fff;
+    text-decoration:none;
+    padding:5px 9px;
+    border-radius:4px;
+    white-space:nowrap;
+  }
+  a.check:hover{background:#445239;}
+  button.primary{
+    font-family:inherit;
+    background:var(--spine);
+    color:#fff;
+    border:none;
+    padding:7px 12px;
+    border-radius:5px;
+    font-size:.78rem;
+    cursor:pointer;
+    letter-spacing:.02em;
+  }
+  button.primary:hover{background:#612c22;}
+  button.ghost{
+    font-family:inherit;
+    background:none;
+    color:#7a715f;
+    border:1px solid var(--line);
+    padding:5px 10px;
+    border-radius:5px;
+    font-size:.72rem;
+    cursor:pointer;
+  }
+  button.ghost:hover{background:var(--card);}
+  .note{font-size:.74rem;color:#7a715f;margin-top:8px;line-height:1.4;}
+  .empty{color:#8a7f6b;font-size:.84rem;font-style:italic;}
+  .count-pill{
+    display:inline-block;
+    background:var(--gold);
+    color:#fff;
+    font-size:.65rem;
+    padding:2px 8px;
+    border-radius:10px;
+  }
+  .toprow{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+  label{display:block;font-size:.78rem;margin:12px 0 4px;color:#4a4436;}
+  input[type=text],input[type=number]{
+    width:100%;
+    font-family:inherit;
+    font-size:.82rem;
+    padding:6px 8px;
+    border:1px solid var(--line);
+    border-radius:4px;
+    background:var(--card);
+    color:var(--ink);
+  }
+  code{background:var(--card);padding:1px 4px;border-radius:3px;border:1px solid var(--line);font-size:.72rem;}
+  .settingsRow{display:flex;gap:8px;margin-top:16px;}
+</style>
+</head>
+<body>
+  <div id="settingsSection" style="display:none;">
+    <h1>📚 Shelf Bridge</h1>
+    <p class="sub">Set up your library</p>
+
+    <label for="libraryUrlInput">Library catalog search URL</label>
+    <input type="text" id="libraryUrlInput" placeholder="https://yourlibrary.org/Search/Results?lookfor={query}&type=Title">
+    <p class="note">Do a search on your library's website, copy the URL from the address bar, and replace your search words with <code>{query}</code>.</p>
+
+    <label for="shelfInput">Goodreads shelf to pull from</label>
+    <input type="text" id="shelfInput" placeholder="to-read">
+
+    <label for="countInput">How many books to show at once</label>
+    <input type="number" id="countInput" min="1" max="50" placeholder="10">
+
+    <div class="settingsRow">
+      <button class="primary" id="saveSettingsBtn">Save</button>
+      <button class="ghost" id="cancelSettingsBtn" style="display:none;">Cancel</button>
+    </div>
+  </div>
+
+  <div id="uploadSection" style="display:none;">
+    <h1>📚 Shelf Bridge <button class="ghost" id="settingsBtnUpload">⚙</button></h1>
+    <p class="sub">Goodreads "to be read" → your library</p>
+    <div class="drop" id="drop">
+      Drop your Goodreads CSV here, or
+      <div><input type="file" id="fileInput" accept=".csv"></div>
+    </div>
+    <p class="note">Goodreads → Account Settings → Import/Export → Export Library. Upload once — it's saved for next time you open this.</p>
+  </div>
+
+  <div id="listSection" style="display:none;">
+    <h1>📚 Shelf Bridge <button class="ghost" id="settingsBtnList">⚙</button></h1>
+    <div class="toprow">
+      <span class="count-pill" id="wantCount"></span>
+      <div>
+        <button class="ghost" id="reshuffleBtn">🎲 New 10</button>
+        <button class="ghost" id="reuploadBtn">Re-upload CSV</button>
+      </div>
+    </div>
+    <table id="wantTable"><tbody id="wantBody"></tbody></table>
+    <input type="file" id="fileInputHidden" accept=".csv" style="display:none;">
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
